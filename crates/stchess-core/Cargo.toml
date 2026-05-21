@@ -1,0 +1,9 @@
+[package]
+name = "stchess-core"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+description = "Core chess rules and move generation for STChessEngine."
+
+[dependencies]
+serde.workspace = true

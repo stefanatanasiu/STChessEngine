@@ -1,0 +1,482 @@
+openapi: 3.1.0
+info:
+  title: STChessEngine API
+  version: 0.1.0
+  description: Stateless HTTP API for the from-scratch STChessEngine chess engine. The default binary binds to localhost; add authentication, authorization, rate limits, and transport security before exposing it to untrusted networks.
+servers:
+  - url: http://127.0.0.1:8080
+paths:
+  /healthz:
+    get:
+      operationId: healthz
+      responses:
+        '200':
+          description: Health status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /openapi.yaml:
+    get:
+      operationId: openapiYaml
+      responses:
+        '200':
+          description: This OpenAPI contract.
+          content:
+            application/yaml:
+              schema:
+                type: string
+  /v1/position/validate:
+    post:
+      operationId: validatePosition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FenRequest'
+      responses:
+        '200':
+          description: Normalized valid position.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidateResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /v1/moves/legal:
+    post:
+      operationId: legalMoves
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FenRequest'
+      responses:
+        '200':
+          description: Legal moves from the requested position.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LegalMovesResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /v1/moves/apply:
+    post:
+      operationId: applyMove
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplyMoveRequest'
+      responses:
+        '200':
+          description: Position after applying a legal move.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplyMoveResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /v1/perft:
+    post:
+      operationId: perft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PerftRequest'
+      responses:
+        '200':
+          description: Perft node count and optional root divide.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PerftResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /v1/evaluate:
+    post:
+      operationId: evaluate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FenRequest'
+      responses:
+        '200':
+          description: Static evaluation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvaluateResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /v1/search:
+    post:
+      operationId: search
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchRequest'
+      responses:
+        '200':
+          description: Search result with best move, score, and engine statistics.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+components:
+  responses:
+    BadRequest:
+      description: Invalid request or illegal chess move.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+    HealthResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          const: ok
+    FenRequest:
+      type: object
+      required: [fen]
+      properties:
+        fen:
+          type: string
+          maxLength: 1024
+          examples: [startpos]
+    ValidateResponse:
+      type: object
+      required: [valid, normalized_fen, status, hash]
+      properties:
+        valid:
+          type: boolean
+        normalized_fen:
+          type: string
+        status:
+          $ref: '#/components/schemas/GameStatus'
+        hash:
+          type: integer
+          format: uint64
+    MoveInfo:
+      type: object
+      required: [uci, from, to, promotion, flag, capture]
+      properties:
+        uci:
+          type: string
+        from:
+          type: string
+        to:
+          type: string
+        promotion:
+          type:
+            - string
+            - 'null'
+        flag:
+          type: string
+          enum: [normal, double_pawn_push, en_passant, castle_kingside, castle_queenside, promotion]
+        capture:
+          type: boolean
+    LegalMovesResponse:
+      type: object
+      required: [fen, count, moves, status]
+      properties:
+        fen:
+          type: string
+        count:
+          type: integer
+          minimum: 0
+        moves:
+          type: array
+          items:
+            $ref: '#/components/schemas/MoveInfo'
+        status:
+          $ref: '#/components/schemas/GameStatus'
+    ApplyMoveRequest:
+      type: object
+      required: [fen, move]
+      properties:
+        fen:
+          type: string
+        move:
+          type: string
+          minLength: 1
+          maxLength: 5
+          examples: [e2e4]
+    ApplyMoveResponse:
+      type: object
+      required: [played, fen, status, hash]
+      properties:
+        played:
+          type: string
+        fen:
+          type: string
+        status:
+          $ref: '#/components/schemas/GameStatus'
+        hash:
+          type: integer
+          format: uint64
+    PerftRequest:
+      type: object
+      required: [fen, depth]
+      properties:
+        fen:
+          type: string
+          maxLength: 1024
+        depth:
+          type: integer
+          minimum: 0
+          maximum: 6
+        divide:
+          type: boolean
+          default: false
+    DivideEntry:
+      type: object
+      required: [uci, nodes]
+      properties:
+        uci:
+          type: string
+        nodes:
+          type: integer
+          format: uint64
+    PerftResponse:
+      type: object
+      required: [depth, nodes, divide]
+      properties:
+        depth:
+          type: integer
+        nodes:
+          type: integer
+          format: uint64
+        divide:
+          type:
+            - array
+            - 'null'
+          items:
+            $ref: '#/components/schemas/DivideEntry'
+    EvaluateResponse:
+      type: object
+      required: [score_cp, white_score_cp, status]
+      properties:
+        score_cp:
+          type: integer
+        white_score_cp:
+          type: integer
+        status:
+          $ref: '#/components/schemas/GameStatus'
+    SearchRequest:
+      type: object
+      required: [fen]
+      properties:
+        fen:
+          type: string
+          maxLength: 1024
+        depth:
+          type:
+            - integer
+            - 'null'
+          minimum: 1
+          maximum: 16
+        time_ms:
+          type:
+            - integer
+            - 'null'
+          minimum: 1
+          maximum: 300000
+        time_seconds:
+          type:
+            - number
+            - 'null'
+          exclusiveMinimum: 0
+          maximum: 300
+        nodes:
+          type:
+            - integer
+            - 'null'
+          minimum: 1
+          maximum: 100000000
+        elo:
+          type:
+            - integer
+            - 'null'
+          minimum: 100
+          maximum: 3200
+        rng_seed:
+          type:
+            - integer
+            - 'null'
+          format: uint64
+        threads:
+          type:
+            - integer
+            - 'null'
+          minimum: 1
+          maximum: 32
+        soft_time_ms:
+          type:
+            - integer
+            - 'null'
+          minimum: 1
+          maximum: 300000
+        hard_time_ms:
+          type:
+            - integer
+            - 'null'
+          minimum: 1
+          maximum: 300000
+        remaining_time_ms:
+          type:
+            - integer
+            - 'null'
+          minimum: 1
+          maximum: 7200000
+        increment_ms:
+          type:
+            - integer
+            - 'null'
+          minimum: 0
+          maximum: 120000
+        moves_to_go:
+          type:
+            - integer
+            - 'null'
+          minimum: 1
+          maximum: 120
+    SearchResult:
+      type: object
+      required: [best_move, pv, score_cp, depth, nodes, qnodes, tt_hits, tt_filled, elapsed_ms, nps, status, strength, stop_reason, soft_time_ms, hard_time_ms, workers, completed_workers, pvs_researches, beta_cutoffs, killer_hits, history_hits, see_prunes]
+      properties:
+        best_move:
+          type:
+            - string
+            - 'null'
+        pv:
+          type: array
+          items:
+            type: string
+        score_cp:
+          type: integer
+        depth:
+          type: integer
+        nodes:
+          type: integer
+          format: uint64
+        qnodes:
+          type: integer
+          format: uint64
+        tt_hits:
+          type: integer
+          format: uint64
+        tt_filled:
+          type: integer
+        elapsed_ms:
+          type: integer
+        nps:
+          type: integer
+          format: uint64
+        status:
+          $ref: '#/components/schemas/GameStatus'
+        strength:
+          oneOf:
+            - $ref: '#/components/schemas/SearchStrengthReport'
+            - type: 'null'
+        stop_reason:
+          type: string
+          enum: [depth_limit, soft_time, hard_time, node_limit, no_legal_moves]
+        soft_time_ms:
+          type:
+            - integer
+            - 'null'
+        hard_time_ms:
+          type:
+            - integer
+            - 'null'
+        workers:
+          type: integer
+          minimum: 1
+        completed_workers:
+          type: integer
+          minimum: 1
+        pvs_researches:
+          type: integer
+          format: uint64
+        beta_cutoffs:
+          type: integer
+          format: uint64
+        killer_hits:
+          type: integer
+          format: uint64
+        history_hits:
+          type: integer
+          format: uint64
+        see_prunes:
+          type: integer
+          format: uint64
+    SearchStrengthReport:
+      type: object
+      required: [requested_elo, effective_elo, default_depth, noise_cp, max_loss_cp, candidate_count, selected_move_rank, selected_move_score_cp, best_move_score_cp, estimated_loss_cp, rng_seed]
+      properties:
+        requested_elo:
+          type: integer
+        effective_elo:
+          type: integer
+        default_depth:
+          type: integer
+        noise_cp:
+          type: integer
+        max_loss_cp:
+          type: integer
+        candidate_count:
+          type: integer
+        selected_move_rank:
+          type:
+            - integer
+            - 'null'
+        selected_move_score_cp:
+          type:
+            - integer
+            - 'null'
+        best_move_score_cp:
+          type:
+            - integer
+            - 'null'
+        estimated_loss_cp:
+          type:
+            - integer
+            - 'null'
+        rng_seed:
+          type: integer
+          format: uint64
+    GameStatus:
+      oneOf:
+        - type: string
+          enum: [ongoing, stalemate, draw_fifty_move, draw_insufficient_material, draw_threefold_repetition]
+        - type: object
+          required: [checkmate]
+          properties:
+            checkmate:
+              type: object
+              required: [winner]
+              properties:
+                winner:
+                  type: string
+                  enum: [white, black]

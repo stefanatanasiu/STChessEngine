@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ST Chess Web</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>ST Chess</h1>
+      <div class="top-actions">
+        <button id="new-game" type="button">New</button>
+        <button id="flip-board" type="button">Flip</button>
+        <button id="analyze" type="button">Analyze</button>
+        <button id="play-best" type="button">Play Best</button>
+      </div>
+      <span id="busy" class="busy" hidden>Thinking</span>
+    </header>
+
+    <main class="layout">
+      <section class="play-area" aria-label="Chess board">
+        <div class="position-strip">
+          <span>Side <strong id="side-to-move">white</strong></span>
+          <span>Status <strong id="status">loading</strong></span>
+          <span>Legal <strong id="legal-count">0</strong></span>
+        </div>
+        <p id="message" class="message" hidden></p>
+        <div id="board" class="board"></div>
+      </section>
+
+      <aside class="moves-panel">
+        <h2>Moves</h2>
+        <ol id="move-history" class="move-history"></ol>
+        <h2>Legal</h2>
+        <div id="legal-moves" class="legal-moves"></div>
+      </aside>
+
+      <aside class="control-panel">
+        <section>
+          <h2>Position</h2>
+          <textarea id="fen-input" rows="3" spellcheck="false"></textarea>
+          <div class="button-row">
+            <button id="load-fen" type="button">Load FEN</button>
+            <button id="current-fen" type="button">Current FEN</button>
+          </div>
+          <div class="inline-control">
+            <input id="uci-input" type="text" spellcheck="false" placeholder="e2e4" />
+            <button id="apply-uci" type="button">Apply UCI</button>
+          </div>
+        </section>
+
+        <section>
+          <h2>Search</h2>
+          <div class="settings-grid">
+            <label><input id="depth-enabled" type="checkbox" checked /> Depth</label>
+            <input id="depth" type="number" min="1" max="64" value="3" />
+            <label><input id="elo-enabled" type="checkbox" /> ELO</label>
+            <input id="elo" type="number" min="400" max="2800" value="1600" />
+            <label><input id="nodes-enabled" type="checkbox" /> Nodes</label>
+            <input id="nodes" type="number" min="1" max="50000000" value="25000" />
+            <label><input id="time-ms-enabled" type="checkbox" /> Time ms</label>
+            <input id="time-ms" type="number" min="1" max="600000" value="1000" />
+            <label><input id="soft-ms-enabled" type="checkbox" /> Soft ms</label>
+            <input id="soft-ms" type="number" min="1" max="600000" value="700" />
+            <label><input id="hard-ms-enabled" type="checkbox" /> Hard ms</label>
+            <input id="hard-ms" type="number" min="1" max="600000" value="1500" />
+            <label><input id="remaining-ms-enabled" type="checkbox" /> Remaining ms</label>
+            <input id="remaining-ms" type="number" min="1" max="7200000" value="300000" />
+            <label><input id="increment-ms-enabled" type="checkbox" /> Increment ms</label>
+            <input id="increment-ms" type="number" min="0" max="120000" value="2000" />
+            <label><input id="moves-to-go-enabled" type="checkbox" /> Moves to go</label>
+            <input id="moves-to-go" type="number" min="1" max="120" value="30" />
+            <label><input id="threads-enabled" type="checkbox" checked /> Threads</label>
+            <input id="threads" type="number" min="1" max="32" value="1" />
+            <label><input id="rng-seed-enabled" type="checkbox" /> RNG seed</label>
+            <input id="rng-seed" type="number" min="0" value="42" />
+          </div>
+
+          <div class="select-row">
+            <label for="promotion">Promotion</label>
+            <select id="promotion">
+              <option value="queen">Queen</option>
+              <option value="rook">Rook</option>
+              <option value="bishop">Bishop</option>
+              <option value="knight">Knight</option>
+            </select>
+          </div>
+
+          <div class="perft-row">
+            <input id="perft-depth" type="number" min="1" max="6" value="2" />
+            <button id="run-perft" type="button">Perft</button>
+          </div>
+          <p id="perft-result" class="perft-result"></p>
+        </section>
+
+        <section>
+          <h2>Advice</h2>
+          <div id="advice" class="advice">No analysis yet</div>
+        </section>
+      </aside>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

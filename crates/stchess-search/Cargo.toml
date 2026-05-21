@@ -1,0 +1,17 @@
+[package]
+name = "stchess-search"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+description = "Search and evaluation for STChessEngine."
+
+[dependencies]
+serde.workspace = true
+stchess-core = { path = "../stchess-core" }
+
+[dev-dependencies]
+criterion.workspace = true
+
+[[bench]]
+name = "engine_bench"
+harness = false

@@ -1,0 +1,23 @@
+[package]
+name = "stchess-api"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+description = "HTTP API server for STChessEngine."
+
+[[bin]]
+name = "stchess-api"
+path = "src/main.rs"
+
+[dependencies]
+axum.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+stchess-core = { path = "../stchess-core" }
+stchess-search = { path = "../stchess-search" }
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+tower.workspace = true

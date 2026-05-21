@@ -1,0 +1,11 @@
+[package]
+name = "stchess-advisor"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+description = "Reusable chess advisory layer for STChessEngine apps."
+
+[dependencies]
+serde.workspace = true
+stchess-core = { path = "../stchess-core" }
+stchess-search = { path = "../stchess-search" }

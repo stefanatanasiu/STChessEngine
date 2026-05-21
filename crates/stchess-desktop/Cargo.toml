@@ -1,0 +1,15 @@
+[package]
+name = "stchess-desktop"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+description = "Local cross-platform desktop GUI for STChessEngine."
+
+[[bin]]
+name = "stchess-desktop"
+path = "src/main.rs"
+
+[dependencies]
+eframe = "0.34"
+stchess-advisor = { path = "../stchess-advisor" }
+stchess-core = { path = "../stchess-core" }

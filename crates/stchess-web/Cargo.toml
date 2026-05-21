@@ -1,0 +1,16 @@
+[package]
+name = "stchess-web"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+description = "Static web and WebAssembly adapter for STChessEngine."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+stchess-advisor = { path = "../stchess-advisor" }
+stchess-core = { path = "../stchess-core" }
+stchess-search = { path = "../stchess-search" }
